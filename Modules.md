@@ -9,7 +9,7 @@ This module suitable for loading datasets without training and NumPy arrays are 
 
 A `Dataloader`instance requires two positional arguments: 
 - **dataset name**: The name of the dataset to be loaded.
-- **time steps**: The interval between input and target samples.
+- **time steps**: The interval between input and target frame.
 
 Additionally, it accepts the following keyword arguments:
 - `sel_sims`: Allows selection of simulations; by default, all simulations are included.
@@ -22,7 +22,32 @@ Additionally, it accepts the following keyword arguments:
 
 The following code provides a minimal example:
 ```python
-# TODO
+from pbdl.loader import Dataloader
+import matplotlib.pyplot as plt
+
+loader = Dataloader(
+    "transonic-cylinder-flow-tiny",
+    10,  # interval between input and target frame
+    sel_sims=[0],  # select first simulation
+    batch_size=3,
+    shuffle=True,
+)
+
+inputs, targets = next(iter(loader))
+
+for i in range(len(inputs)):
+    plt.subplot(2, len(inputs), i + 1)
+    plt.imshow(inputs[i][0])  # display field at index 0
+    plt.axis("off")
+    plt.title("input {}".format(i + 1))
+
+for i in range(len(targets)):
+    plt.subplot(2, len(targets), len(targets) + i + 1)
+    plt.imshow(targets[i][0])  # display field at index 0
+    plt.axis("off")
+    plt.title("target {}".format(i + 1))
+
+plt.show()
 ```
 
 # `pbdl.torch.loader`
