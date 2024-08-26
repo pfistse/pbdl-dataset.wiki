@@ -1,4 +1,3 @@
-# Overview
 The `pbdl` package consists of three modules, each designed for specific use cases in physics-based deep learning:
 - `pbdl.loader`: Provides basic dataset access using NumPy arrays.
 - `pbdl.torch.loader`: Supports dataset loading for training models in PyTorch.

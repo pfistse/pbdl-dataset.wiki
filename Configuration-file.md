@@ -1,4 +1,3 @@
-# Configuration file
 The config file is located in the same place where Python installs the package. This file allows you to define all static paths and initially looks like this:
 
 ```json

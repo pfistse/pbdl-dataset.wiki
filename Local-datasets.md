@@ -1,4 +1,3 @@
-# Local Datasets
 In the following example we will add a local dataset to the index, so it can be used with `Dataloader`. First we need to generate a dataset (random array):
 ```python
 import os
