@@ -2,22 +2,20 @@ The config file is located in the same place where Python installs the package. 
 
 ```json
 {
-    "global_index_url" : "https://syncandshare.lrz.de/dl/fiFpt1oyzXW8J4uvg43JF8/index_global.json",
-    "global_index_file" : "index_global.json",
-    "local_index_path" : "datasets.json",
-    "local_datasets_dir": "./",
-    "dataset_dir" : "./datasets/",
-    "dataset_ext" : ".hdf5"
+    "hf_repo_id": "thuerey-group/pbdl-dataset", // hugging face repository
+    "local_datasets_dir": "./",                 // where local datasets are stored
+    "global_dataset_dir": "./datasets/",        // where global datasets are cached
+    "dataset_ext": ".hdf5"
 }
+
 ```
 
 For added flexibility, all settings in the configuration file can be overwritten by specifying the corresponding arguments when creating a `Dataloader` instance.
 
 ```python
 dataset = Dataloader(
-    "random-dataset",
-    10,
-    local_index_path="./local_datasets/datasets.json", # overwrite config
+    "my-dataset",
+    time_steps=10,
     local_datasets_dir="./local_datasets/" # overwrite config
 )
 ```

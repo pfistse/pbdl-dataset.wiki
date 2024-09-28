@@ -3,21 +3,23 @@ The `pbdl` package consists of three modules, each designed for specific use cas
 - `pbdl.torch.loader`: Supports dataset loading for training models in PyTorch.
 - `pbdl.torch.phi.loader` Supports dataset loading for training models in PyTorch **with integrated solver**.
 
-# `pbdl.loader`
+# pbdl.loader
 This module suitable for loading datasets without training and NumPy arrays are sufficient.
 
-A `Dataloader`instance requires two positional arguments: 
-- **dataset name**: The name of the dataset to be loaded.
-- **time steps**: The interval between input and target frame.
+A `Dataloader` instance requires at least two arguments: 
+- **dataset name** (positional): The name of the dataset to be loaded.
+- `time_steps`: The interval between input and target frame. If set to `None`, this interval is maximal (number of frames in the simulation minus one).
 
 Additionally, it accepts the following keyword arguments:
-- `sel_sims`: Allows selection of simulations; by default, all simulations are included.
-- `trim_start`/`trim_end`: Allows for discarding the initial or final sequence of frames, which may be uninteresting.
-- `step_size`: Uses every k-th frame (thinning out datasets with many frames).
-- `normalize`: Enables normalization of data; disabled by default.
-- `batch_size`: Defines the number of samples in each batch.
-- `shuffle`: Determines whether the samples should be provided in a random order.
-- `intermediate_time_steps`: Supplies not only the initial and target frames but also all intermediate frames, useful for computing accumulated errors over multiple time steps.
+- `sel_sims`: Select specific simulations. By default, all simulations are included.
+- `trim_start`/`trim_end`: Discard the initial or final sequence of frames, which may be uninteresting.
+- `step_size`: Use every k-th frame (thinning out datasets with many frames). By default the step size is 1.
+- `normalize`: Choose from the [available normalization strategies](Normalization). By default normalization is disabled.
+- `batch_size`: Define the number of samples in each batch.
+- `shuffle`: Determine whether the samples should be provided in a random order.
+- `intermediate_time_steps`: If enabled, not only the initial and target frames are supplied but also all intermediate frames. Useful for computing accumulated errors over multiple time steps.
+
+> For a convenient way to use all simulation frames, set the `all_time_steps` flag. Note that this flag also controls related settings like time steps, step size, and intermediate time steps.
 
 The following code provides a minimal example:
 ```python
@@ -25,8 +27,8 @@ from pbdl.loader import Dataloader
 import matplotlib.pyplot as plt
 
 loader = Dataloader(
-    "transonic-cylinder-flow-tiny",
-    10,  # interval between input and target frame
+    "incompressible-wake-flow-tiny",
+    time_steps=10,  # interval between input and target frame
     sel_sims=[0],  # select first simulation
     batch_size=3,
     shuffle=True,
@@ -49,7 +51,7 @@ for i in range(len(targets)):
 plt.show()
 ```
 
-# `pbdl.torch.loader`
+# pbdl.torch.loader
 This module is suitable for loading datasets for training with PyTorch. Unlike the dataloader in the previous module, the dataloader from `pbdl.torch.loader` returns a pair `(input tensor, target tensor)`, where both elements are PyTorch tensors. Each layer of the tensors represents a physical field or constant.
 
 The following code provides a minimal example:
@@ -61,7 +63,7 @@ import examples.tcf.net_small as net_small
 
 loader = Dataloader(
     "transonic-cylinder-flow-tiny",
-    10,
+    time_steps=10,
     sel_sims=[0, 1],
     step_size=3,
     normalize=True,
@@ -86,7 +88,7 @@ for epoch in range(5):
     print(f"epoch { epoch }, loss { loss.item() }")
 ```
 
-# `pbdl.torch.phi.loader`
+# pbdl.torch.phi.loader
 This module is suitable if you want to integrate a (PhiFlow) solver into the training loop of your PyTorch program. It introduces new features that must be enabled using the following parameters:
 - `batch_by_const`: A list of indices representing constants. It ensures that all samples in a batch share the same constant values. _This is useful when using a solver function that requires a batch of samples but only one scalar value for each constant._
 - `ret_batch_const`: When enabled, the loader also returns the non-normalized constants for the batch. This option is only available if batching by constants is enabled.
